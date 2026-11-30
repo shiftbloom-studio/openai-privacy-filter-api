@@ -4,7 +4,7 @@
 
 - No account, no cookies, no server-side processing on privacy.shiftbloom.studio.
 - Source, self-hosting guide and an optional FastAPI backend: https://github.com/shiftbloom-studio/openai-privacy-filter-api
-- Licensed AGPL-3.0-or-later. Made by shiftbloom studio: https://shiftbloom.studio
+- Licensed MIT. Made by shiftbloom studio: https://shiftbloom.studio
 - Model card: https://huggingface.co/openai/privacy-filter
 
 ## What it detects

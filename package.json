@@ -26,5 +26,5 @@
     "@types/node": "26.6.11",
     "wrangler": "4.169.0"
   },
-  "license": "AGPL-3.0-or-later"
+  "license": "MIT"
 }

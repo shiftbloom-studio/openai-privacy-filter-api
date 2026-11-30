@@ -117,7 +117,7 @@ export function structuredData() {
           "Mask, remove or annotate detected spans",
           "Runs fully in the browser with Transformers.js"
         ],
-        license: "https://www.gnu.org/licenses/agpl-3.0.html",
+        license: "https://opensource.org/licenses/MIT",
         sameAs: [repoUrl],
         publisher: { "@id": `${studioUrl}/#org` }
       },
@@ -127,7 +127,7 @@ export function structuredData() {
         name: "openai-privacy-filter-api",
         codeRepository: repoUrl,
         programmingLanguage: ["TypeScript", "Python"],
-        license: "https://www.gnu.org/licenses/agpl-3.0.html",
+        license: "https://opensource.org/licenses/MIT",
         publisher: { "@id": `${studioUrl}/#org` }
       },
       {

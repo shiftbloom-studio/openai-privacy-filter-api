@@ -21,7 +21,7 @@
     "url": "git+https://github.com/shiftbloom-studio/openai-privacy-filter-api.git",
     "directory": "packages/privacy-filter"
   },
-  "license": "AGPL-3.0-or-later",
+  "license": "MIT",
   "author": "shiftbloom studio",
   "publishConfig": {
     "access": "public",
