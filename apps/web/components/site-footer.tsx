@@ -29,7 +29,7 @@ export function SiteFooter({ lang = "en" }: { lang?: "en" | "de" }): ReactNode {
             </a>
           </strong>
           <span>
-            {de ? "Open Source unter AGPL-3.0-or-later. " : "Open source under AGPL-3.0-or-later. "}
+            {de ? "Open Source unter MIT. " : "Open source under MIT. "}
             <a href={SOURCE_URL}>{de ? "Zum Code" : "Read the code"}</a>
           </span>
         </div>
