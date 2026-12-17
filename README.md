@@ -73,6 +73,7 @@ packages/
   privacy-filter/  @shiftbloom-studio/privacy-filter - in-browser engine (npm package)
 infra/
   docker/   API and web Dockerfiles
+scripts/    verify-browser-engine.mjs (real-model check), prepare-static-assets.mjs (static export)
 docs/       API contract and deployment notes
 ```
 
@@ -103,7 +104,7 @@ consent prompt. See the [package README](packages/privacy-filter/README.md) for 
 ## Requirements
 
 - Python 3.11 or newer
-- Node.js 24 or newer
+- Node.js 26 or newer (`engines.node` is `>=26`; CI runs Node 26)
 - npm
 - Docker, optional but recommended for deployment parity
 - AWS CLI, optional: only for the retained App Runner and Lambda paths. Not needed for the
