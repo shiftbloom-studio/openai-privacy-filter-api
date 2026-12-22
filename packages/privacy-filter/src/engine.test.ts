@@ -6,14 +6,20 @@ import type { LoadProgress } from "./engine";
 
 const classifyMock = vi.fn<(text: string, options?: Record<string, unknown>) => Promise<TokenClassificationToken[]>>();
 const pipelineMock = vi.fn();
+const onnxWasm = vi.hoisted(() => ({ wasmPaths: {} as Record<string, string> }));
+const ASYNCIFY_PATHS = {
+  mjs: "https://cdn.example/ort-wasm-simd-threaded.asyncify.mjs",
+  wasm: "https://cdn.example/ort-wasm-simd-threaded.asyncify.wasm"
+};
 
 vi.mock("@huggingface/transformers", () => ({
   pipeline: (...args: unknown[]) => pipelineMock(...args),
-  env: { allowLocalModels: true }
+  env: { allowLocalModels: true, backends: { onnx: { wasm: onnxWasm } } }
 }));
 
 const {
   activeBrowserDevice,
+  detectDevice,
   detectSpansInBrowser,
   loadBrowserEngine,
   resetBrowserEngineForTests
@@ -43,6 +49,7 @@ beforeEach(() => {
   classifyMock.mockReset();
   pipelineMock.mockReset();
   resetBrowserEngineForTests();
+  onnxWasm.wasmPaths = { ...ASYNCIFY_PATHS };
   pipelineMock.mockResolvedValue(classifyMock);
   classifyMock.mockImplementation(async (text: string) => answerWithEmails(text));
 });
@@ -83,6 +90,36 @@ describe("loadBrowserEngine", () => {
 
     expect(pipelineMock).toHaveBeenCalledTimes(2);
     expect(activeBrowserDevice()).toBe("wasm");
+  });
+
+  it("swaps in the plain ONNX Runtime build on the CPU only", async () => {
+    await loadBrowserEngine({ preferredDevice: "webgpu" });
+    expect(onnxWasm.wasmPaths).toEqual(ASYNCIFY_PATHS);
+
+    resetBrowserEngineForTests();
+    await loadBrowserEngine({ preferredDevice: "wasm" });
+    expect(onnxWasm.wasmPaths).toEqual({
+      mjs: "https://cdn.example/ort-wasm-simd-threaded.mjs",
+      wasm: "https://cdn.example/ort-wasm-simd-threaded.wasm"
+    });
+  });
+
+  it("goes to the CPU after WebGPU failed in this session", async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value)
+    });
+    const requestDevice = async () => ({ destroy() {} });
+    vi.stubGlobal("navigator", { gpu: { requestAdapter: async () => ({ requestDevice }) } });
+    try {
+      expect(await detectDevice()).toBe("webgpu");
+      pipelineMock.mockRejectedValue(new Error("out of GPU memory"));
+      await expect(loadBrowserEngine()).rejects.toThrow("out of GPU memory");
+      expect(await detectDevice()).toBe("wasm");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("reports an error stage and clears the slot so a retry is possible", async () => {

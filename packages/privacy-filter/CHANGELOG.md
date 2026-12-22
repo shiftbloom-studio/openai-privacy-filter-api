@@ -2,6 +2,11 @@
 
 All notable changes to this project are listed here.
 
+## Unreleased
+
+### Fixed
+- The model runs on the CPU again in browsers without WebGPU. Before, it failed after the full download.
+
 ## 0.2.1 - 2026-12-17
 
 ### Security
