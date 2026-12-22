@@ -76,6 +76,30 @@ export type BrowserEngineOptions = {
 let pipelinePromise: Promise<TokenClassifier> | null = null;
 let activeDevice: string | null = null;
 
+/** Set for the browser session once WebGPU failed to run the model. */
+const WEBGPU_FAILED_KEY = "privacy-filter:webgpu-failed";
+
+function webgpuFailedBefore(): boolean {
+  try {
+    return globalThis.sessionStorage?.getItem(WEBGPU_FAILED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * ONNX Runtime starts once per page, so after a WebGPU failure the CPU build
+ * can only load on a fresh page. Remember the failure so that a reload goes to
+ * the CPU, with the weights already in the browser cache.
+ */
+function rememberWebgpuFailure(): void {
+  try {
+    globalThis.sessionStorage?.setItem(WEBGPU_FAILED_KEY, "1");
+  } catch {
+    // Storage is blocked: the next page load tries WebGPU again.
+  }
+}
+
 function toPercent(event: ProgressEvent): number | null {
   if (typeof event.progress === "number" && Number.isFinite(event.progress)) {
     const percent = event.progress;
@@ -87,7 +111,30 @@ function toPercent(event: ProgressEvent): number | null {
   return null;
 }
 
-async function loadPipelineFactory(): Promise<PipelineFactory> {
+type GpuAdapter = { requestDevice(): Promise<{ destroy(): void }> };
+
+type OnnxEnv = { backends?: { onnx?: { wasm?: { wasmPaths?: unknown } } } };
+
+/**
+ * Transformers.js loads the "asyncify" build of ONNX Runtime, which is made for
+ * WebGPU and has no CPU kernel for GatherBlockQuantized. The q4 model needs
+ * that operator, so on the CPU it fails after the whole download. The plain
+ * build has the kernel. Must run before the first session is created. Custom
+ * paths without the asyncify build are left alone.
+ */
+function useCpuRuntime(env: OnnxEnv | undefined): void {
+  const wasm = env?.backends?.onnx?.wasm;
+  const paths = wasm?.wasmPaths as { mjs?: unknown; wasm?: unknown } | undefined;
+  if (!wasm || typeof paths?.mjs !== "string" || typeof paths.wasm !== "string") {
+    return;
+  }
+  wasm.wasmPaths = {
+    mjs: paths.mjs.replace(".asyncify.mjs", ".mjs"),
+    wasm: paths.wasm.replace(".asyncify.wasm", ".wasm")
+  };
+}
+
+async function loadPipelineFactory(): Promise<{ pipeline: PipelineFactory; env?: OnnxEnv }> {
   /* Bundled from the npm package rather than imported from a CDN at runtime.
    * The previous dynamic https import of the jsDelivr bundle downloaded fine
    * (HTTP 200) but never resolved as an ES module in the production build,
@@ -108,12 +155,12 @@ async function loadPipelineFactory(): Promise<PipelineFactory> {
     module.env.allowLocalModels = false;
   }
 
-  return module.pipeline;
+  return { pipeline: module.pipeline, env: module.env };
 }
 
 /**
- * Detect the best available backend: WebGPU when the browser exposes a working
- * adapter, otherwise WASM (CPU), which works everywhere.
+ * Detect the best available backend: WebGPU when the browser hands out a working
+ * device and has not failed to run the model in this session, otherwise WASM (CPU), which works everywhere.
  *
  * There is no WebGL branch on purpose: onnxruntime-web has no WebGL execution
  * provider, so a WebGL context would tell us nothing about model support.
@@ -122,11 +169,13 @@ export async function detectDevice(): Promise<string> {
   if (typeof navigator === "undefined") {
     return "wasm";
   }
-  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-  if (gpu) {
+  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<GpuAdapter | null> } }).gpu;
+  if (gpu && !webgpuFailedBefore()) {
     try {
       const adapter = await gpu.requestAdapter();
       if (adapter) {
+        // Some browsers list an adapter that cannot open a device.
+        (await adapter.requestDevice()).destroy();
         return "webgpu";
       }
     } catch {
@@ -152,7 +201,7 @@ export function loadBrowserEngine(options: BrowserEngineOptions = {}): Promise<T
   const load = async (): Promise<TokenClassifier> => {
     onProgress?.({ stage: "loading", percent: 0, detail: "loading runtime" });
 
-    const pipeline = await loadPipelineFactory();
+    const { pipeline, env } = await loadPipelineFactory();
     const preferred = options.preferredDevice ?? (await detectDevice());
     const chain = [preferred, ...BROWSER_DEVICE_PREFERENCE.filter((d) => d !== preferred)];
 
@@ -161,6 +210,10 @@ export function loadBrowserEngine(options: BrowserEngineOptions = {}): Promise<T
     for (const device of chain) {
       try {
         onProgress?.({ stage: "loading", percent: null, detail: `loading model (${device})` });
+
+        if (device === "wasm") {
+          useCpuRuntime(env);
+        }
 
         const classifier = await pipeline("token-classification", MODEL_ID, {
           device,
@@ -195,6 +248,9 @@ export function loadBrowserEngine(options: BrowserEngineOptions = {}): Promise<T
         return classifier;
       } catch (error) {
         lastError = error;
+        if (device === "webgpu") {
+          rememberWebgpuFailure();
+        }
         // Keep the shared promise until the chain is exhausted: a device that
         // fails partway does not mean the load is finished, and clearing the
         // slot here would let a concurrent caller start a second 900 MB fetch.
