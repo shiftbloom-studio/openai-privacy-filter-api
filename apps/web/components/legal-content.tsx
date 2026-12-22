@@ -7,7 +7,7 @@ type Lang = "en" | "de";
 type Section = { title: string; body: ReactNode };
 
 const REPO_URL = "https://github.com/shiftbloom-studio/openai-privacy-filter-api";
-const LAST_UPDATED = { en: "November 25, 2026", de: "25. November 2026" };
+const LAST_UPDATED = { en: "December 22, 2026", de: "22. Dezember 2026" };
 
 function NotConfigured({ lang }: { lang: Lang }): ReactNode {
   return <em>{lang === "de" ? "nicht konfiguriert" : "not configured"}</em>;
