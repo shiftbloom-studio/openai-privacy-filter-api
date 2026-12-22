@@ -33,7 +33,7 @@ Published from this monorepo by CI: merging a version bump in
 tests, builds, and publishes the package (skipping versions already on npm).
 Requires the `NPM_TOKEN` repository secret.
 
-The package pins `@huggingface/transformers@4.2.0`, whose per-token output
+The package pins `@huggingface/transformers@4.3.2`, whose per-token output
 shape the span reconstruction is verified against.
 
 ## Usage (Next.js)
