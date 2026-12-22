@@ -115,6 +115,7 @@ export function structuredData() {
         featureList: [
           "Detects people, emails, phone numbers, addresses, URLs, dates, account numbers and secrets",
           "Mask, remove or annotate detected spans",
+          "Swap names for placeholders and put them back into an AI's answer",
           "Runs fully in the browser with Transformers.js"
         ],
         license: "https://opensource.org/licenses/MIT",

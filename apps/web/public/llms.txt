@@ -16,9 +16,12 @@ The model returns spans with one of eight labels: private_person, private_email,
 - mask: replaces each span with a mask token, [REDACTED] by default.
 - remove: deletes each span from the text.
 - annotate: keeps the text and wraps each span with its label, for example [private_email:alice@example.com].
+- pseudonymize: swaps each value for a numbered placeholder such as <PERSON_1>, so the text can go to an AI and the real values can be put back into its answer. The sandbox does both steps in the browser.
+
+The model can miss names and other personal data. Read the filtered text before sharing it.
 
 ## Pages
 
 - [Sandbox](https://privacy.shiftbloom.studio/): paste text, pick a mode, see the filtered text and every detected span.
-- [API notes](https://privacy.shiftbloom.studio/docs): endpoints and request fields for running the model behind your own API (GET /health, POST /v1/filter).
+- [API notes](https://privacy.shiftbloom.studio/docs): endpoints and request fields for running the model behind your own API (GET /health, POST /v1/filter, POST /v1/restore).
 - [Tech stack](https://privacy.shiftbloom.studio/tech-stack): what the sandbox and the optional backend are built with.

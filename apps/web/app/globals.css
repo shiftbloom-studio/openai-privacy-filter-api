@@ -695,6 +695,55 @@ mark {
   line-height: 1;
 }
 
+/* ── Names out, names back ────────────────────────────── */
+
+.names-back {
+  grid-column: 1 / -1;
+}
+
+.names-back-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.names-back textarea,
+.names-back .filtered-text {
+  min-height: 170px;
+}
+
+.filtered-text {
+  overflow-wrap: anywhere;
+}
+
+.names-back .result-label {
+  margin-top: 0;
+}
+
+.mode-note {
+  margin: 0 0 14px;
+  color: var(--ink-65);
+  font-size: 0.95rem;
+}
+
+.miss-warning {
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+.copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.copy-row span {
+  color: var(--ink-65);
+  font-size: 0.9rem;
+}
+
 /* ── Docs pages ───────────────────────────────────────── */
 
 .docs-shell {
@@ -1030,6 +1079,7 @@ mark {
   }
 
   .sandbox-grid,
+  .names-back-grid,
   .docs-grid {
     grid-template-columns: 1fr;
   }

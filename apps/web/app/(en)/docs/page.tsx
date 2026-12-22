@@ -20,6 +20,11 @@ const endpoints = [
     method: "POST",
     path: "/v1/filter",
     description: "Runs text through the privacy filter and returns filtered text plus detected spans."
+  },
+  {
+    method: "POST",
+    path: "/v1/restore",
+    description: "Puts the real values back into text that uses the placeholders, such as an AI's answer."
   }
 ];
 
@@ -75,7 +80,30 @@ export default function DocsPage() {
 }`}
         </pre>
         <p>
-          Supported modes are <code>mask</code>, <code>remove</code>, and <code>annotate</code>.
+          Supported modes are <code>mask</code>, <code>remove</code>,{" "}
+          <code>annotate</code>, and <code>pseudonymize</code>.
+        </p>
+      </section>
+
+      <section className="docs-card docs-wide">
+        <h2>Names out, names back</h2>
+        <p>
+          With <code>pseudonymize</code>, every value becomes a numbered placeholder and the response
+          carries a <code>mapping</code>. Send only <code>filtered_text</code> to the AI, then post
+          its answer and the mapping to <code>/v1/restore</code>. The API stores neither.
+        </p>
+        <pre className="code-block">
+          {`{
+  "text": "Dear <PERSON_1>, we will write to <EMAIL_1>.",
+  "mapping": {
+    "<PERSON_1>": "Alice Smith",
+    "<EMAIL_1>": "alice@example.com"
+  }
+}`}
+        </pre>
+        <p>
+          The model can miss names, and what it misses stays in the text. Check{" "}
+          <code>filtered_text</code> before it goes to anyone.
         </p>
       </section>
 

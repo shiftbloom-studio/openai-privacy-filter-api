@@ -3,6 +3,7 @@ export {
   type FilterMode,
   type FilterRequest,
   type FilterResponse,
+  type PlaceholderMapping,
   type PrivacySpan
 } from "./types";
 
@@ -13,6 +14,13 @@ export {
   spanKey,
   validateFilterRequest
 } from "./redact";
+
+export {
+  pseudonymize,
+  restore,
+  splitPlaceholders,
+  type PlaceholderSegment
+} from "./pseudonymize";
 
 export {
   ID_TO_LABEL,

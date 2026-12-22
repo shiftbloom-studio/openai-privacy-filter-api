@@ -58,8 +58,9 @@ export default function Home() {
           Paste an email, a chat log or a support ticket. OpenAI&apos;s open{" "}
           <a href="https://huggingface.co/openai/privacy-filter">privacy-filter</a> model marks
           names, addresses, phone numbers, account numbers and secrets, and you decide whether to
-          mask, remove or label them. The model runs on your device, so nothing you paste is
-          uploaded.
+          mask, remove or label them. You can also swap them for placeholders, ask any AI, and put
+          the real names back into its answer. The model runs on your device, so nothing you paste
+          is uploaded. It can miss a name, so read the result before you share it.
         </p>
         <p className="hero-example" aria-label="Example output">
           <span className="hero-example-label">Example</span>

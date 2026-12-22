@@ -5,8 +5,9 @@ import threading
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from .redaction import apply_redaction
-from .schemas import SUPPORTED_LABELS, FilterRequest, FilterResponse, PrivacySpan
+from .pseudonymize import pseudonymize
+from .redaction import apply_redaction, normalize_spans
+from .schemas import SUPPORTED_LABELS, FilterMode, FilterRequest, FilterResponse, PrivacySpan
 
 DEFAULT_MODEL_ID = "openai/privacy-filter"
 
@@ -85,18 +86,24 @@ def filter_text(
     classifier: Callable[[str], Iterable[dict[str, Any]]] | None = None,
 ) -> FilterResponse:
     detected_spans = detect_spans(request.text, classifier=classifier)
-    filtered_text, selected_spans = apply_redaction(
-        request.text,
-        detected_spans,
-        mode=request.mode,
-        mask_token=request.mask_token,
-    )
+    mapping: dict[str, str] | None = None
+    if request.mode is FilterMode.PSEUDONYMIZE:
+        selected_spans = normalize_spans(request.text, detected_spans)
+        filtered_text, mapping = pseudonymize(request.text, selected_spans)
+    else:
+        filtered_text, selected_spans = apply_redaction(
+            request.text,
+            detected_spans,
+            mode=request.mode,
+            mask_token=request.mask_token,
+        )
 
     return FilterResponse(
         original_text=request.text,
         filtered_text=filtered_text,
         spans=selected_spans if request.include_spans else [],
         model=get_model_id(),
+        mapping=mapping,
     )
 
 

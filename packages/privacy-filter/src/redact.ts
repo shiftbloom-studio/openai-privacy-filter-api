@@ -1,3 +1,4 @@
+import { pseudonymize } from "./pseudonymize";
 import { FILTER_MODES, type FilterMode, type FilterRequest, type PrivacySpan } from "./types";
 
 export function normalizeApiBaseUrl(value: string): string {
@@ -49,6 +50,7 @@ export function spanKey(span: PrivacySpan): string {
  * Apply a redaction mode to text. Mirrors the Python `apply_redaction` helper so
  * the browser and server runtimes produce byte-identical output for the same
  * spans. Spans are expected to already be normalized (non-overlapping, sorted).
+ * Call `pseudonymize` directly when you need the mapping to restore the text.
  */
 export function applyRedaction(
   text: string,
@@ -56,6 +58,10 @@ export function applyRedaction(
   mode: FilterMode,
   maskToken: string
 ): [string, PrivacySpan[]] {
+  if (mode === "pseudonymize") {
+    return [pseudonymize(text, spans).text, [...spans]];
+  }
+
   const pieces: string[] = [];
   let cursor = 0;
 

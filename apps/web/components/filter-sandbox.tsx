@@ -3,6 +3,7 @@
 import { FormEvent, ReactNode, useState } from "react";
 
 import { ConsentModal } from "@/components/consent-modal";
+import { CopyButton, MarkedPlaceholders, NamesBack } from "@/components/names-back";
 import { hasStoredConsent, storeConsent } from "@/lib/consent";
 import { getFilterRuntime } from "@/lib/runtime-config";
 import {
@@ -14,6 +15,7 @@ import {
   type PrivacySpan,
   applyRedaction,
   detectSpansInBrowser,
+  pseudonymize,
   spanKey,
   validateFilterRequest
 } from "@shiftbloom-studio/privacy-filter";
@@ -21,12 +23,15 @@ import {
 const MODE_LABELS: Record<FilterMode, string> = {
   mask: "Mask: swap each find for a token",
   remove: "Remove: cut each find out",
-  annotate: "Annotate: show the label next to it"
+  annotate: "Annotate: show the label next to it",
+  pseudonymize: "Round trip: names out, then back in"
 };
 
 function formatMegabytes(bytes: number): string {
   return `${Math.round(bytes / 1_000_000).toLocaleString("en-US")} MB`;
 }
+
+const DEFAULT_MASK_TOKEN = "[REDACTED]";
 
 const EXAMPLE_TEXT =
   "My name is Alice Smith, my email is alice@example.com, and I live in Berlin.";
@@ -95,9 +100,10 @@ function ModelProgress({
 export function FilterSandbox(): ReactNode {
   const [text, setText] = useState(EXAMPLE_TEXT);
   const [mode, setMode] = useState<FilterMode>("mask");
-  const [maskToken, setMaskToken] = useState("[REDACTED]");
+  const [maskToken, setMaskToken] = useState(DEFAULT_MASK_TOKEN);
   const [includeSpans, setIncludeSpans] = useState(true);
   const [result, setResult] = useState<FilterResponse | null>(null);
+  const [runId, setRunId] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [runtime] = useState<Runtime>(getFilterRuntime);
@@ -134,6 +140,7 @@ export function FilterSandbox(): ReactNode {
           }
         })
       );
+      setRunId((current) => current + 1);
     } catch (caughtError) {
       setResult(null);
       setError(caughtError instanceof Error ? caughtError.message : "Request failed.");
@@ -147,7 +154,8 @@ export function FilterSandbox(): ReactNode {
     const request = {
       text,
       mode,
-      mask_token: maskToken,
+      // The field is hidden in this mode, so a blank token must not block it.
+      mask_token: mode === "pseudonymize" ? DEFAULT_MASK_TOKEN : maskToken,
       include_spans: includeSpans
     };
 
@@ -200,14 +208,21 @@ export function FilterSandbox(): ReactNode {
               ))}
             </select>
           </div>
-          <div className="control-row">
-            <label htmlFor="mask-token">Mask token</label>
-            <input
-              id="mask-token"
-              value={maskToken}
-              onChange={(event) => setMaskToken(event.target.value)}
-            />
-          </div>
+          {mode === "pseudonymize" ? (
+            <p className="mode-note">
+              Each find becomes a numbered placeholder such as &lt;PERSON_1&gt;. Give that text to
+              any AI, paste its answer below, and the real names go back in.
+            </p>
+          ) : (
+            <div className="control-row">
+              <label htmlFor="mask-token">Mask token</label>
+              <input
+                id="mask-token"
+                value={maskToken}
+                onChange={(event) => setMaskToken(event.target.value)}
+              />
+            </div>
+          )}
           <label className="toggle">
             <input
               type="checkbox"
@@ -255,8 +270,26 @@ export function FilterSandbox(): ReactNode {
               <div className="result-block">
                 <p className="result-label">Filtered text</p>
                 <div className="filtered-text">
-                  <HighlightedText text={result.filtered_text} spans={result.spans} />
+                  {result.mapping ? (
+                    <MarkedPlaceholders
+                      text={result.filtered_text}
+                      mapping={result.mapping}
+                      show="placeholder"
+                    />
+                  ) : (
+                    <HighlightedText text={result.filtered_text} spans={result.spans} />
+                  )}
                 </div>
+                {result.mapping ? (
+                  <>
+                    <p className="miss-warning">
+                      {Object.keys(result.mapping).length > 0
+                        ? "The filter can miss names. Read this text yourself before you give it to an AI."
+                        : "The filter found nothing, so this is your text unchanged. It can miss names: read it yourself before you give it to an AI."}
+                    </p>
+                    <CopyButton label="Copy text for the AI" text={result.filtered_text} />
+                  </>
+                ) : null}
               </div>
               <div className="result-block">
                 <p className="result-label">Detected spans</p>
@@ -293,6 +326,10 @@ export function FilterSandbox(): ReactNode {
             </div>
           )}
         </div>
+
+        {result?.mapping && Object.keys(result.mapping).length > 0 ? (
+          <NamesBack key={runId} mapping={result.mapping} />
+        ) : null}
       </form>
       <ConsentModal onAccept={acceptConsent} onDecline={declineConsent} open={consentOpen} />
     </section>
@@ -334,6 +371,17 @@ function buildResponse(
   request: { text: string; mode: FilterMode; mask_token: string; include_spans: boolean },
   spans: PrivacySpan[]
 ): FilterResponse {
+  if (request.mode === "pseudonymize") {
+    const { text, mapping } = pseudonymize(request.text, spans);
+    return {
+      original_text: request.text,
+      filtered_text: text,
+      spans: request.include_spans ? spans : [],
+      model: MODEL_ID,
+      mapping
+    };
+  }
+
   const [filteredText, selectedSpans] = applyRedaction(
     request.text,
     spans,
