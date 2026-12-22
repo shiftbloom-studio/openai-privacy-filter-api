@@ -3,13 +3,21 @@ from __future__ import annotations
 import hmac
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from .privacy_filter import filter_text, get_model_id, model_loaded
-from .schemas import FilterRequest, FilterResponse, HealthResponse
+from .pseudonymize import RestoredTextTooLongError, restore
+from .schemas import (
+    MAX_RESTORED_LENGTH,
+    FilterRequest,
+    FilterResponse,
+    HealthResponse,
+    RestoreRequest,
+    RestoreResponse,
+)
 
 INTERNAL_TOKEN_HEADER = "x-privacy-filter-internal-token"
 
@@ -60,9 +68,19 @@ def create_app() -> FastAPI:
             runtime=os.getenv("PRIVACY_FILTER_RUNTIME", "local"),
         )
 
-    @app.post("/v1/filter", response_model=FilterResponse)
+    @app.post("/v1/filter", response_model=FilterResponse, response_model_exclude_none=True)
     async def filter_endpoint(request: FilterRequest) -> FilterResponse:
         return await run_in_threadpool(filter_text, request)
+
+    @app.post("/v1/restore", response_model=RestoreResponse)
+    async def restore_endpoint(request: RestoreRequest) -> RestoreResponse:
+        try:
+            restored = await run_in_threadpool(
+                restore, request.text, request.mapping, MAX_RESTORED_LENGTH
+            )
+        except RestoredTextTooLongError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return RestoreResponse(restored_text=restored)
 
     return app
 

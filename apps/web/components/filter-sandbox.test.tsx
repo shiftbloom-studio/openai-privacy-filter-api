@@ -239,6 +239,29 @@ describe("FilterSandbox", () => {
       await waitFor(() => expect(screen.getByText("[REDACTED]")).toBeVisible());
     });
 
+    it("swaps names out and puts them back into an answer without any request", async () => {
+      const fetchMock = vi.fn();
+      vi.stubGlobal("fetch", fetchMock);
+      render(<FilterSandbox />);
+
+      fireEvent.change(screen.getByLabelText("Input text"), {
+        target: { value: "Email alice@example.com" }
+      });
+      fireEvent.change(screen.getByLabelText("Mode"), { target: { value: "pseudonymize" } });
+      fireEvent.click(screen.getByRole("button", { name: "Run privacy filter" }));
+
+      expect(await screen.findByText("<EMAIL_1>")).toBeVisible();
+      expect(screen.getByText(/The filter can miss names/)).toBeVisible();
+
+      fireEvent.change(screen.getByLabelText("The AI's answer"), {
+        target: { value: "I will write to <Email_1> today." }
+      });
+      expect(screen.getByTestId("restored-text")).toHaveTextContent(
+        "I will write to alice@example.com today."
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
     it("reports a failure when the in-browser model throws", async () => {
       consent.hasStoredConsent.mockReturnValue(true);
       vi.stubGlobal("fetch", vi.fn());

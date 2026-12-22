@@ -4,6 +4,11 @@ All notable changes to this project are listed here.
 
 ## Unreleased
 
+### Added
+- `pseudonymize` mode: each value becomes a numbered placeholder such as `<PERSON_1>`, and the caller gets the mapping.
+  `restore` (package) and `POST /v1/restore` (API) put the real values back into an AI's answer.
+- The sandbox shows the whole round trip in the browser.
+
 ### Fixed
 - The model runs on the CPU again in browsers without WebGPU. Before, it failed after the full download.
 

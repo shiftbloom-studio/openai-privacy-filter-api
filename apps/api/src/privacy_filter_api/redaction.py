@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .pseudonymize import pseudonymize
 from .schemas import SUPPORTED_LABELS, FilterMode, PrivacySpan
 
 
@@ -48,6 +49,8 @@ def apply_redaction(
 ) -> tuple[str, list[PrivacySpan]]:
     selected_spans = normalize_spans(text, spans)
     redaction_mode = FilterMode(mode)
+    if redaction_mode is FilterMode.PSEUDONYMIZE:
+        return pseudonymize(text, selected_spans)[0], selected_spans
 
     pieces: list[str] = []
     cursor = 0

@@ -1,6 +1,9 @@
-export const FILTER_MODES = ["mask", "remove", "annotate"] as const;
+export const FILTER_MODES = ["mask", "remove", "annotate", "pseudonymize"] as const;
 
 export type FilterMode = (typeof FILTER_MODES)[number];
+
+/** Placeholder to real value, for example `{ "<PERSON_1>": "Alice Smith" }`. */
+export type PlaceholderMapping = Record<string, string>;
 
 export type PrivacySpan = {
   label: string;
@@ -22,4 +25,6 @@ export type FilterResponse = {
   filtered_text: string;
   spans: PrivacySpan[];
   model: string;
+  /** Only set in `pseudonymize` mode. Holds the real values. */
+  mapping?: PlaceholderMapping;
 };

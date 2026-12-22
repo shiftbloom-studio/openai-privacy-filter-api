@@ -68,6 +68,27 @@ export function FilterButton({ text }: { text: string }) {
 }
 ```
 
+## Names out, names back
+
+Ask an AI about a text without giving it the names:
+
+```ts
+import { detectSpansInBrowser, pseudonymize, restore } from "@shiftbloom-studio/privacy-filter";
+
+const spans = await detectSpansInBrowser(text);
+const { text: withoutNames, mapping } = pseudonymize(text, spans);
+// "<PERSON_1> wrote from <EMAIL_1>."
+
+const answer = await askYourAi(withoutNames); // send only this text, never the mapping
+const withNames = restore(answer, mapping);
+```
+
+The model can miss names, and what it misses stays in the text. Let a person read the text before it goes out.
+
+The same value with the same label gets the same placeholder. `restore` also accepts small changes such as
+`<Person_1>` or `PERSON 1`; the exact rules are in [docs/api.md](../../docs/api.md#post-v1restore). The mapping holds
+the real values and is only returned to you, not stored.
+
 ## API
 
 | Export | Purpose |
@@ -78,11 +99,14 @@ export function FilterButton({ text }: { text: string }) {
 | `chunkText(text)` / `mergeChunkSpans(chunks, spans)` | Long-text windowing helpers (pure). |
 | `normalizeSpans(text, spans)` | Clamp, sort, and de-overlap spans (pure). |
 | `decodeBIOESToSpans(labels, offsets)` | Constrained BIOES decode for raw argmax labels (pure). |
-| `applyRedaction(text, spans, mode, maskToken)` | `mask` / `remove` / `annotate`; mirrors the Python API. |
+| `applyRedaction(text, spans, mode, maskToken)` | `mask` / `remove` / `annotate` / `pseudonymize`; mirrors the Python API. |
+| `pseudonymize(text, spans)` | Swap each value for a placeholder such as `<PERSON_1>`; returns `{ text, mapping }`. |
+| `restore(text, mapping)` | Put the real values back into text that uses the placeholders. |
+| `splitPlaceholders(text, mapping)` | Split text at known placeholders, for highlighting. |
 | `validateFilterRequest(value)` | Shared request validation, same messages as the API. |
 | `detectDevice()` | `webgpu` when the browser opens a WebGPU device and the model has not failed on it in this session, otherwise `wasm`. |
 | `MODEL_ID`, `SUPPORTED_LABELS`, `ID_TO_LABEL` | Model constants from the published config. |
-| `FILTER_MODES`, `PrivacySpan`, `FilterRequest`, `FilterResponse` | Contract types. |
+| `FILTER_MODES`, `PrivacySpan`, `FilterRequest`, `FilterResponse`, `PlaceholderMapping` | Contract types. |
 
 ### Options
 

@@ -2,7 +2,7 @@
 
 OpenAI Privacy Filter API: a small FastAPI service plus a Next.js sandbox around
 [`openai/privacy-filter`](https://huggingface.co/openai/privacy-filter). It detects privacy-related spans in
-text and redacts them (`mask`, `remove`, `annotate`). The model also runs fully in the browser
+text and redacts them (`mask`, `remove`, `annotate`, `pseudonymize`). The model also runs fully in the browser
 (Transformers.js, WebGPU/WASM) via the npm package `@shiftbloom-studio/privacy-filter`. See README.md.
 
 ## Stack
@@ -14,8 +14,8 @@ text and redacts them (`mask`, `remove`, `annotate`). The model also runs fully 
 
 ## Layout
 
-- `apps/api/src/privacy_filter_api/`: `main.py` (`/health`, `/v1/filter`), `privacy_filter.py` (model wrapper),
-  `redaction.py`, `schemas.py`, `lambda_handler.py`. Tests in `apps/api/tests/`.
+- `apps/api/src/privacy_filter_api/`: `main.py` (`/health`, `/v1/filter`, `/v1/restore`), `privacy_filter.py` (model wrapper),
+  `redaction.py`, `pseudonymize.py` (mirrors `packages/privacy-filter/src/pseudonymize.ts`), `schemas.py`, `lambda_handler.py`. Tests in `apps/api/tests/`.
 - `apps/web/`: Next.js sandbox (`app/`, `components/`, `lib/`, `test/`), `wrangler.jsonc`.
 - `packages/privacy-filter/`: standalone in-browser engine, published to npm on GitHub Release.
 - `infra/docker/`: API and web Dockerfiles; `docker-compose.yml`. `scripts/`: model verification, static asset prep.

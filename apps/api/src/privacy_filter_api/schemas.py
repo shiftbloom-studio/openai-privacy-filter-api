@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -19,10 +19,16 @@ SUPPORTED_LABELS = frozenset(
 )
 
 
+# Longer than a filter request: placeholders and answers can outgrow the input.
+MAX_RESTORE_TEXT_LENGTH = 200_000
+MAX_RESTORED_LENGTH = 1_000_000
+
+
 class FilterMode(StrEnum):
     MASK = "mask"
     REMOVE = "remove"
     ANNOTATE = "annotate"
+    PSEUDONYMIZE = "pseudonymize"
 
 
 class FilterRequest(BaseModel):
@@ -78,6 +84,26 @@ class FilterResponse(BaseModel):
     filtered_text: str
     spans: list[PrivacySpan]
     model: str
+    mapping: dict[str, str] | None = Field(
+        default=None,
+        description="Placeholder to real value. Only present in pseudonymize mode.",
+    )
+
+
+class RestoreRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(max_length=MAX_RESTORE_TEXT_LENGTH)
+    mapping: dict[
+        Annotated[str, Field(pattern=r"^<[A-Z]+_[0-9]+>$", max_length=64)],
+        Annotated[str, Field(max_length=50_000)],
+    ] = Field(max_length=50_000)
+
+
+class RestoreResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    restored_text: str
 
 
 class HealthResponse(BaseModel):

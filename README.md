@@ -13,12 +13,14 @@ a production policy engine, classifier benchmark, or complete data governance sy
 
 ## Features
 
-- FastAPI API with `/health` and `/v1/filter`.
+- FastAPI API with `/health`, `/v1/filter` and `/v1/restore`.
 - Next.js sandbox UI for testing sample text and inspecting detected spans.
 - [`@shiftbloom-studio/privacy-filter`](packages/privacy-filter): the in-browser engine as a standalone npm
   package (Transformers.js, WebGPU/WASM) for reuse in other Next.js apps.
 - Two runtimes behind one contract: in-browser (WebGPU/WASM) and server-side (FastAPI).
-- Redaction modes: `mask`, `remove`, and `annotate`.
+- Redaction modes: `mask`, `remove`, `annotate`, and `pseudonymize`.
+- Names out, names back: swap names for `<PERSON_1>`, ask any AI, and put the real names back into its answer.
+  The filter can miss names, so read the text before you send it.
 - Optional internal-token protection between the web proxy and API.
 - Docker images for the API and web app.
 - Consent gate before the ~900 MB in-browser model download.
@@ -236,6 +238,8 @@ Supported modes:
 - `mask`: replace each accepted span with `mask_token`.
 - `remove`: remove each accepted span.
 - `annotate`: replace each accepted span with `[label:value]`.
+- `pseudonymize`: replace each accepted span with a placeholder such as `<PERSON_1>` and return a `mapping`.
+  `POST /v1/restore` takes an AI's answer and the mapping and puts the values back. Nothing is stored.
 
 See [docs/api.md](docs/api.md) for the API contract.
 
