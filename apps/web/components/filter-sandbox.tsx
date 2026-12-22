@@ -239,7 +239,8 @@ export function FilterSandbox(): ReactNode {
           ) : null}
           {runtime === "browser" && modelProgress?.stage === "error" ? (
             <p className="error-message" role="status">
-              The model didn&apos;t load. Check your connection and reload the page to try again.
+              The model didn&apos;t load. Check your connection and reload the page to try again. If it
+              still fails, the model may need more memory than your device has free.
             </p>
           ) : null}
           {error ? <p className="error-message">{error}</p> : null}
