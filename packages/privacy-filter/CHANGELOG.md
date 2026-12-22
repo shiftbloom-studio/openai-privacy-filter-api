@@ -2,7 +2,7 @@
 
 All notable changes to this project are listed here.
 
-## Unreleased
+## 0.3.0 - 2026-12-22
 
 ### Added
 - `pseudonymize` mode: each value becomes a numbered placeholder such as `<PERSON_1>`, and the caller gets the mapping.
