@@ -104,7 +104,7 @@ the real values and is only returned to you, not stored.
 | `restore(text, mapping)` | Put the real values back into text that uses the placeholders. |
 | `splitPlaceholders(text, mapping)` | Split text at known placeholders, for highlighting. |
 | `validateFilterRequest(value)` | Shared request validation, same messages as the API. |
-| `detectDevice()` | `webgpu` when a working adapter exists, otherwise `wasm`. |
+| `detectDevice()` | `webgpu` when the browser opens a WebGPU device and the model has not failed on it in this session, otherwise `wasm`. |
 | `MODEL_ID`, `SUPPORTED_LABELS`, `ID_TO_LABEL` | Model constants from the published config. |
 | `FILTER_MODES`, `PrivacySpan`, `FilterRequest`, `FilterResponse`, `PlaceholderMapping` | Contract types. |
 
@@ -119,7 +119,9 @@ type BrowserEngineOptions = {
 
 `loadBrowserEngine` tries `preferredDevice` first and then falls back down
 `BROWSER_DEVICE_PREFERENCE` (`webgpu` → `wasm`). A terminal failure clears the
-cached promise so the next call retries.
+cached promise so the next call retries. ONNX Runtime starts once per page, so
+after a WebGPU failure the CPU takes over on the next page load, with the model
+files already cached.
 
 ## How detection works
 

@@ -7,7 +7,7 @@ type Lang = "en" | "de";
 type Section = { title: string; body: ReactNode };
 
 const REPO_URL = "https://github.com/shiftbloom-studio/openai-privacy-filter-api";
-const LAST_UPDATED = { en: "November 25, 2026", de: "25. November 2026" };
+const LAST_UPDATED = { en: "December 22, 2026", de: "22. Dezember 2026" };
 
 function NotConfigured({ lang }: { lang: Lang }): ReactNode {
   return <em>{lang === "de" ? "nicht konfiguriert" : "not configured"}</em>;
@@ -139,8 +139,8 @@ export function privacySections(lang: Lang): Section[] {
       body: (
         <p>
           {de
-            ? "Wir setzen keine Cookies und nutzen kein Tracking und keine Analyse-Tools. Im lokalen Speicher deines Browsers merken wir uns nur, dass du dem Modell-Download zugestimmt hast."
-            : "We set no cookies and use no tracking or analytics. Your browser's local storage only remembers that you agreed to the model download."}
+            ? "Wir setzen keine Cookies und nutzen kein Tracking und keine Analyse-Tools. Im lokalen Speicher deines Browsers merken wir uns nur, dass du dem Modell-Download zugestimmt hast. Startet das Modell nicht auf deiner Grafikkarte (WebGPU), merkt sich der Sitzungsspeicher das, damit es nach dem Neuladen auf dem Prozessor läuft. Dieser Eintrag verschwindet, wenn du den Tab schließt."
+            : "We set no cookies and use no tracking or analytics. Your browser's local storage only remembers that you agreed to the model download. If the model does not start on your graphics card (WebGPU), session storage remembers that, so that it runs on your CPU after a reload. That entry is gone once you close the tab."}
         </p>
       )
     },

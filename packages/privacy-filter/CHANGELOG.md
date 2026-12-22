@@ -9,6 +9,9 @@ All notable changes to this project are listed here.
   `restore` (package) and `POST /v1/restore` (API) put the real values back into an AI's answer.
 - The sandbox shows the whole round trip in the browser.
 
+### Fixed
+- The model runs on the CPU again in browsers without WebGPU. Before, it failed after the full download.
+
 ## 0.2.1 - 2026-12-17
 
 ### Security
