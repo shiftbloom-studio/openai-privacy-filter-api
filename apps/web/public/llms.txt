@@ -18,7 +18,7 @@ The model returns spans with one of eight labels: private_person, private_email,
 - annotate: keeps the text and wraps each span with its label, for example [private_email:alice@example.com].
 - pseudonymize: swaps each value for a numbered placeholder such as <PERSON_1>, so the text can go to an AI and the real values can be put back into its answer. The sandbox does both steps in the browser.
 
-The model can miss names and other personal data. Read the filtered text before sharing it.
+Read the filtered text before sharing it.
 
 ## Pages
 

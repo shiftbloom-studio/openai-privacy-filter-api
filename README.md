@@ -3,13 +3,12 @@
 [![CI](https://github.com/shiftbloom-studio/openai-privacy-filter-api/actions/workflows/ci.yml/badge.svg)](https://github.com/shiftbloom-studio/openai-privacy-filter-api/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A small, inspectable FastAPI service and Next.js sandbox for running
+An inspectable FastAPI service and Next.js sandbox for running
 [`openai/privacy-filter`](https://huggingface.co/openai/privacy-filter). It detects privacy-related
 spans in text, applies configurable redaction, and exposes a minimal API that can be deployed behind
 a server-side web proxy.
 
-This project is intentionally narrow: it is a testable wrapper around a privacy-detection model, not
-a production policy engine, classifier benchmark, or complete data governance system.
+It does one job: it wraps a privacy-detection model in an API that you can test, read and run yourself.
 
 ## Features
 
@@ -57,8 +56,7 @@ Both runtimes share the same request and response contract and the same redactio
 sandbox behaves identically either way.
 
 The Shiftbloom deployment (`privacy.shiftbloom.studio`) is a static `browser`-runtime build served
-from Cloudflare Workers static assets, because no server-side inference compute is provisioned. The API, Lambda, and Cloud Run paths remain fully
-maintained for self-hosters - they are simply not deployed for Shiftbloom. See
+from Cloudflare Workers static assets. The API, Lambda, and Cloud Run paths are maintained for self-hosters. See
 [docs/deployment.md](docs/deployment.md).
 
 In `server` mode the browser never calls the model API directly. The Next.js app proxies requests

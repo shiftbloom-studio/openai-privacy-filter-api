@@ -72,7 +72,7 @@ Because inference is client-side:
 - Once downloaded, the weights stay in the browser cache, so repeat visits are fast.
 - WebGPU is fastest where supported. Without it the model runs on WASM (CPU): slower, but it works in
   every browser.
-- There is no WebGL backend: onnxruntime-web never had one, so support is WebGPU or CPU/WASM.
+- Supported backends are WebGPU and CPU/WASM.
   model in-browser; those users should self-host the `server` runtime.
 
 Everything from here to the Cloudflare section documents the `server` runtime, which remains fully

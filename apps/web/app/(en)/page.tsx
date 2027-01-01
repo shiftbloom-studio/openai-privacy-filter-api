@@ -60,7 +60,7 @@ export default function Home() {
           names, addresses, phone numbers, account numbers and secrets, and you decide whether to
           mask, remove or label them. You can also swap them for placeholders, ask any AI, and put
           the real names back into its answer. The model runs on your device, so nothing you paste
-          is uploaded. It can miss a name, so read the result before you share it.
+          is uploaded. Read the result before you share it.
         </p>
         <p className="hero-example" aria-label="Example output">
           <span className="hero-example-label">Example</span>

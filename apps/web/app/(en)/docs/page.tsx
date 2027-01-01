@@ -102,8 +102,7 @@ export default function DocsPage() {
 }`}
         </pre>
         <p>
-          The model can miss names, and what it misses stays in the text. Check{" "}
-          <code>filtered_text</code> before it goes to anyone.
+          Read <code>filtered_text</code> yourself before it goes to anyone.
         </p>
       </section>
 
