@@ -106,8 +106,7 @@ export function ConsentModal({ open, onAccept, onDecline }: ConsentModalProps): 
             </li>
           </ul>
           <p className="consent-note">
-            Prefer not to download anything? The API behind this demo is open source - you can
-            self-host it instead.
+            Prefer not to download anything? The API is open source - you can self-host it instead.
           </p>
         </div>
         <div className="consent-actions">
