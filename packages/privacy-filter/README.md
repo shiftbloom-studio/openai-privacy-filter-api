@@ -83,7 +83,7 @@ const answer = await askYourAi(withoutNames); // send only this text, never the 
 const withNames = restore(answer, mapping);
 ```
 
-The model can miss names, and what it misses stays in the text. Let a person read the text before it goes out.
+Let a person read the text before it goes out, so that no name stays in it.
 
 The same value with the same label gets the same placeholder. `restore` also accepts small changes such as
 `<Person_1>` or `PERSON 1`; the exact rules are in [docs/api.md](../../docs/api.md#post-v1restore). The mapping holds

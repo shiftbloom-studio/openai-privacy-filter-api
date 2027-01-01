@@ -19,7 +19,7 @@ It does one job: it wraps a privacy-detection model in an API that you can test,
 - Two runtimes behind one contract: in-browser (WebGPU/WASM) and server-side (FastAPI).
 - Redaction modes: `mask`, `remove`, `annotate`, and `pseudonymize`.
 - Names out, names back: swap names for `<PERSON_1>`, ask any AI, and put the real names back into its answer.
-  The filter can miss names, so read the text before you send it.
+  Read the text before you send it, so that no name stays in it.
 - Optional internal-token protection between the web proxy and API.
 - Docker images for the API and web app.
 - Consent gate before the ~900 MB in-browser model download.

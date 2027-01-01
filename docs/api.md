@@ -73,8 +73,8 @@ Response:
 
 `pseudonymize` lets you ask an AI about a text without giving it the names it contains.
 
-The filter can miss names, and a name it finds in one sentence it can overlook in the next. Whatever it misses
-stays in the text. Treat this mode as help, not as a guarantee, and read `filtered_text` before you send it.
+Read the whole `filtered_text` before you send it. Check every sentence for names, also for ones that are already
+replaced in another sentence.
 
 1. Call `POST /v1/filter` with `"mode": "pseudonymize"`:
 
